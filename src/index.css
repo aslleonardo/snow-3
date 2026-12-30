@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-alpine-sky: #c8ddf0;
+  --color-alpine-ink: #162230;
+  --color-alpine-cream: #f5efe4;
+  --color-alpine-amber: #d95f2b;
+  --color-alpine-gold: #e6a93b;
+  --color-alpine-pine: #2b5b45;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    font-family: var(--font-sans);
+    background-color: #c8ddf0;
+    color: #162230;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes float-up-fade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0px) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -12px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56px) scale(0.95);
+  }
+}
+
+.popup-float {
+  animation: float-up-fade 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes combo-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.combo-pop {
+  animation: combo-pop 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes loading-snow-fall-a {
+  0% {
+    transform: translate3d(-4%, -12vh, 0);
+  }
+  100% {
+    transform: translate3d(8%, 112vh, 0);
+  }
+}
+
+@keyframes loading-snow-fall-b {
+  0% {
+    transform: translate3d(6%, -16vh, 0);
+  }
+  100% {
+    transform: translate3d(-7%, 114vh, 0);
+  }
+}
+
+@keyframes loading-truck-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) rotate(-0.8deg);
+  }
+}
+
+@keyframes loading-spray-puff {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -14px, 0) scale(1.35);
+  }
+}
+
+.loading-snow-a {
+  animation: loading-snow-fall-a 6.5s linear infinite;
+}
+
+.loading-snow-b {
+  animation: loading-snow-fall-b 8.5s linear infinite;
+}
+
+.loading-truck-bob {
+  animation: loading-truck-bob 420ms ease-in-out infinite;
+}
+
+.loading-spray-puff {
+  animation: loading-spray-puff 520ms ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-float,
+  .combo-pop,
+  .loading-snow-a,
+  .loading-snow-b,
+  .loading-truck-bob,
+  .loading-spray-puff {
+    animation: none;
+  }
+}
+
+.title-safe-pad {
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+@media (min-width: 768px) and (min-height: 540px) {
+  .title-safe-pad {
+    padding: max(32px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
+  }
+}
+
+@media (max-height: 520px) {
+  .title-safe-pad {
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .title-logo-svg {
+    width: 155px !important;
+  }
+  .title-start-btn {
+    padding: 9px 18px !important;
+    font-size: 0.875rem !important;
+  }
+  .title-sec-btn {
+    padding: 9px 12px !important;
+    font-size: 0.75rem !important;
+  }
+  .title-top-icon {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .title-top-btn {
+    height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 0.75rem !important;
+  }
+}

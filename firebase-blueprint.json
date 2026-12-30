@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Cloud save progress document for a Pinecrest Plow player account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown inside the player account menu.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current spendable coin balance."
+        },
+        "totalCoinsEarned": {
+          "type": "integer",
+          "description": "Lifetime cumulative coins earned."
+        },
+        "stormLevel": {
+          "type": "integer",
+          "description": "Current winter storm shift level."
+        },
+        "bestCombo": {
+          "type": "integer",
+          "description": "Highest drift combo multiplier achieved (1..8)."
+        },
+        "bestComboCash": {
+          "type": "integer",
+          "description": "Highest single drift combo payout."
+        },
+        "bladeLevel": {
+          "type": "integer",
+          "description": "Plow blade upgrade level (1..5)."
+        },
+        "engineLevel": {
+          "type": "integer",
+          "description": "Engine and turbo upgrade level (1..5)."
+        },
+        "tiresLevel": {
+          "type": "integer",
+          "description": "Snow tires and drift upgrade level (1..5)."
+        },
+        "salterLevel": {
+          "type": "integer",
+          "description": "Heated salt spreader upgrade level (0..5)."
+        },
+        "paintId": {
+          "type": "string",
+          "description": "Currently equipped truck paint livery ID.",
+          "enum": ["amber", "cranberry", "spruce", "glacier", "cream"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "unlockedPaints": {
+          "type": "array",
+          "description": "List of unlocked paint job IDs (max 10)."
+        },
+        "muted": {
+          "type": "boolean",
+          "description": "Audio mute preference."
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Currently equipped snowplow vehicle ID.",
+          "enum": ["utility", "atv", "titan", "blower"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "unlockedVehicles": {
+          "type": "array",
+          "description": "List of unlocked snowplow vehicle IDs (max 10)."
+        },
+        "accessoryId": {
+          "type": "string",
+          "description": "Currently equipped cosmetic accessory ID.",
+          "enum": ["none", "wreath", "antlers", "beacon_bar", "flag"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "unlockedAccessories": {
+          "type": "array",
+          "description": "List of unlocked cosmetic accessory IDs (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the save document was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest cloud save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "coins",
+        "totalCoinsEarned",
+        "stormLevel",
+        "bestCombo",
+        "bestComboCash",
+        "bladeLevel",
+        "engineLevel",
+        "tiresLevel",
+        "salterLevel",
+        "paintId",
+        "unlockedPaints",
+        "muted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyQuestProgress": {
+      "title": "DailyQuestProgress",
+      "description": "Per-day quest progress and claim flags stored under the player's cloud save.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent save document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local calendar day key in YYYY-MM-DD format matching the document ID.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "q0Progress": {
+          "type": "integer",
+          "description": "Progress value for daily quest slot 0 (0..100000)."
+        },
+        "q1Progress": {
+          "type": "integer",
+          "description": "Progress value for daily quest slot 1 (0..100000)."
+        },
+        "q2Progress": {
+          "type": "integer",
+          "description": "Progress value for daily quest slot 2 (0..100000)."
+        },
+        "q0Claimed": {
+          "type": "boolean",
+          "description": "Whether reward for quest slot 0 has been claimed."
+        },
+        "q1Claimed": {
+          "type": "boolean",
+          "description": "Whether reward for quest slot 1 has been claimed."
+        },
+        "q2Claimed": {
+          "type": "boolean",
+          "description": "Whether reward for quest slot 2 has been claimed."
+        },
+        "bonusClaimed": {
+          "type": "boolean",
+          "description": "Whether the all-3-quests daily bonus has been claimed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this day's record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest daily quest sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "q0Progress",
+        "q1Progress",
+        "q2Progress",
+        "q0Claimed",
+        "q1Claimed",
+        "q2Claimed",
+        "bonusClaimed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII personal-best leaderboard entry for Time Attack and drift combos.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player display name shown on the leaderboard.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Snowplow vehicle ID used for the record.",
+          "enum": ["utility", "atv", "titan", "blower"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "bestCombo": {
+          "type": "integer",
+          "description": "Highest drift combo multiplier achieved (1..8)."
+        },
+        "bestComboCash": {
+          "type": "integer",
+          "description": "Highest single drift combo payout."
+        },
+        "bestTimeAttackSec": {
+          "type": "integer",
+          "description": "Fastest Time Attack completion in seconds (0 = not yet recorded, max 600)."
+        },
+        "bestTimeAttackMedal": {
+          "type": "string",
+          "description": "Highest Time Attack medal earned.",
+          "enum": ["none", "bronze", "silver", "gold"],
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "bestStormLevel": {
+          "type": "integer",
+          "description": "Highest storm level reached."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Explicit public visibility flag for leaderboard listing (must be true)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest personal-best update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "vehicleId",
+        "bestCombo",
+        "bestComboCash",
+        "bestTimeAttackSec",
+        "bestTimeAttackMedal",
+        "bestStormLevel",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/saves/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerSave"
+      },
+      "description": "Private per-user cloud save document strictly readable and writable only by its verified Firebase Auth owner."
+    },
+    "/saves/{userId}/daily/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/DailyQuestProgress"
+      },
+      "description": "Private per-day quest progress subcollection gated by verified ownership and parent save existence."
+    },
+    "/leaderboards/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public non-PII personal-best leaderboard entries readable when isPublic == true and writable only by the verified owner."
+    }
+  }
+}

@@ -1,0 +1,392 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidPaint(paint) {
+      return paint is string
+        && paint.size() >= 1
+        && paint.size() <= 32
+        && paint in ['amber', 'cranberry', 'spruce', 'glacier', 'cream'];
+    }
+
+    function isValidVehicle(vehicle) {
+      return vehicle is string
+        && vehicle.size() >= 1
+        && vehicle.size() <= 32
+        && vehicle in ['utility', 'atv', 'titan', 'blower'];
+    }
+
+    function isValidAccessory(accessory) {
+      return accessory is string
+        && accessory.size() >= 1
+        && accessory.size() <= 32
+        && accessory in ['none', 'wreath', 'antlers', 'beacon_bar', 'flag'];
+    }
+
+    function isValidMedal(medal) {
+      return medal is string
+        && medal.size() >= 1
+        && medal.size() <= 16
+        && medal in ['none', 'bronze', 'silver', 'gold'];
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string
+        && dateKey.size() == 10
+        && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'vehicleId',
+          'bestCombo',
+          'bestComboCash',
+          'bestTimeAttackSec',
+          'bestTimeAttackMedal',
+          'bestStormLevel',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'vehicleId',
+          'bestCombo',
+          'bestComboCash',
+          'bestTimeAttackSec',
+          'bestTimeAttackMedal',
+          'bestStormLevel',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && isValidVehicle(data.vehicleId)
+        && data.bestCombo is int
+        && data.bestCombo >= 1
+        && data.bestCombo <= 8
+        && data.bestComboCash is int
+        && data.bestComboCash >= 0
+        && data.bestComboCash <= 100000000
+        && data.bestTimeAttackSec is int
+        && data.bestTimeAttackSec >= 0
+        && data.bestTimeAttackSec <= 600
+        && isValidMedal(data.bestTimeAttackMedal)
+        && data.bestStormLevel is int
+        && data.bestStormLevel >= 1
+        && data.bestStormLevel <= 10000
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyProgress(data, userId, dateKey) {
+      return data.keys().hasAll([
+          'ownerId',
+          'dateKey',
+          'q0Progress',
+          'q1Progress',
+          'q2Progress',
+          'q0Claimed',
+          'q1Claimed',
+          'q2Claimed',
+          'bonusClaimed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'dateKey',
+          'q0Progress',
+          'q1Progress',
+          'q2Progress',
+          'q0Claimed',
+          'q1Claimed',
+          'q2Claimed',
+          'bonusClaimed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.q0Progress is int
+        && data.q0Progress >= 0
+        && data.q0Progress <= 100000
+        && data.q1Progress is int
+        && data.q1Progress >= 0
+        && data.q1Progress <= 100000
+        && data.q2Progress is int
+        && data.q2Progress >= 0
+        && data.q2Progress <= 100000
+        && data.q0Claimed is bool
+        && data.q1Claimed is bool
+        && data.q2Claimed is bool
+        && data.bonusClaimed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlayerSave(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'coins',
+          'totalCoinsEarned',
+          'stormLevel',
+          'bestCombo',
+          'bestComboCash',
+          'bladeLevel',
+          'engineLevel',
+          'tiresLevel',
+          'salterLevel',
+          'paintId',
+          'unlockedPaints',
+          'muted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'coins',
+          'totalCoinsEarned',
+          'stormLevel',
+          'bestCombo',
+          'bestComboCash',
+          'bladeLevel',
+          'engineLevel',
+          'tiresLevel',
+          'salterLevel',
+          'paintId',
+          'unlockedPaints',
+          'muted',
+          'vehicleId',
+          'unlockedVehicles',
+          'accessoryId',
+          'unlockedAccessories',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.coins is int
+        && data.coins >= 0
+        && data.coins <= 100000000
+        && data.totalCoinsEarned is int
+        && data.totalCoinsEarned >= 0
+        && data.totalCoinsEarned <= 1000000000
+        && data.stormLevel is int
+        && data.stormLevel >= 1
+        && data.stormLevel <= 10000
+        && data.bestCombo is int
+        && data.bestCombo >= 1
+        && data.bestCombo <= 8
+        && data.bestComboCash is int
+        && data.bestComboCash >= 0
+        && data.bestComboCash <= 100000000
+        && data.bladeLevel is int
+        && data.bladeLevel >= 1
+        && data.bladeLevel <= 5
+        && data.engineLevel is int
+        && data.engineLevel >= 1
+        && data.engineLevel <= 5
+        && data.tiresLevel is int
+        && data.tiresLevel >= 1
+        && data.tiresLevel <= 5
+        && data.salterLevel is int
+        && data.salterLevel >= 0
+        && data.salterLevel <= 5
+        && isValidPaint(data.paintId)
+        && data.unlockedPaints is list
+        && data.unlockedPaints.size() >= 1
+        && data.unlockedPaints.size() <= 10
+        && data.unlockedPaints[0] is string
+        && data.unlockedPaints.hasOnly(['amber', 'cranberry', 'spruce', 'glacier', 'cream'])
+        && data.muted is bool
+        && (!('vehicleId' in data) || isValidVehicle(data.vehicleId))
+        && (!('unlockedVehicles' in data) || (
+          data.unlockedVehicles is list
+          && data.unlockedVehicles.size() >= 1
+          && data.unlockedVehicles.size() <= 10
+          && data.unlockedVehicles[0] is string
+          && data.unlockedVehicles.hasOnly(['utility', 'atv', 'titan', 'blower'])
+        ))
+        && (!('accessoryId' in data) || isValidAccessory(data.accessoryId))
+        && (!('unlockedAccessories' in data) || (
+          data.unlockedAccessories is list
+          && data.unlockedAccessories.size() >= 1
+          && data.unlockedAccessories.size() <= 10
+          && data.unlockedAccessories[0] is string
+          && data.unlockedAccessories.hasOnly(['none', 'wreath', 'antlers', 'beacon_bar', 'flag'])
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Private per-user cloud save document (no list, no cross-user access)
+    match /saves/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'coins',
+          'totalCoinsEarned',
+          'stormLevel',
+          'bestCombo',
+          'bestComboCash',
+          'bladeLevel',
+          'engineLevel',
+          'tiresLevel',
+          'salterLevel',
+          'paintId',
+          'unlockedPaints',
+          'muted',
+          'vehicleId',
+          'unlockedVehicles',
+          'accessoryId',
+          'unlockedAccessories',
+          'updatedAt'
+        ]);
+
+      // Private per-day quest progress gated by parent save ownership (no list, no delete)
+      match /daily/{dateKey} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && request.auth.uid == userId;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && exists(/databases/$(database)/documents/saves/$(userId))
+          && isValidDailyProgress(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && exists(/databases/$(database)/documents/saves/$(userId))
+          && isValidDailyProgress(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'q0Progress',
+            'q1Progress',
+            'q2Progress',
+            'q0Claimed',
+            'q1Claimed',
+            'q2Claimed',
+            'bonusClaimed',
+            'updatedAt'
+          ]);
+      }
+    }
+
+    // Public non-PII global leaderboard (one doc per verified player, zero email/PII)
+    match /leaderboards/{userId} {
+      allow get: if isValidId(userId)
+        && resource.data.isPublic == true;
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/saves/$(userId));
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'vehicleId',
+          'bestCombo',
+          'bestComboCash',
+          'bestTimeAttackSec',
+          'bestTimeAttackMedal',
+          'bestStormLevel',
+          'isPublic',
+          'updatedAt'
+        ]);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Snow - Winter Resort & Snow Tracker",
+  "description": "Comprehensive winter resort guide, live snow conditions, weather forecasts, ski pass booking, and interactive snow simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

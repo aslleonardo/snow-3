@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#C8DDF0"/>
+  <!-- Soft sky band -->
+  <circle cx="388" cy="126" r="46" fill="#FFE6A8"/>
+  <!-- Alpine peaks -->
+  <path d="M56 356 L168 176 L248 292 L322 142 L456 356 Z" fill="#2B5B45" stroke="#162230" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M132 234 L168 176 L204 234 L168 214 Z" fill="#F5EFE4"/>
+  <path d="M284 218 L322 142 L360 218 L322 196 Z" fill="#F5EFE4"/>
+  <!-- Snow base -->
+  <rect x="0" y="346" width="512" height="166" fill="#F5EFE4"/>
+  <!-- Curved amber plow blade -->
+  <path d="M62 326 Q256 292 450 326 L426 392 Q256 360 86 392 Z" fill="#E07A22" stroke="#162230" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M98 344 Q256 318 414 344" fill="none" stroke="#FFD452" stroke-width="12" stroke-linecap="round"/>
+  <!-- Orange marker poles -->
+  <line x1="88" y1="322" x2="88" y2="256" stroke="#162230" stroke-width="18" stroke-linecap="round"/>
+  <line x1="88" y1="322" x2="88" y2="256" stroke="#FF6B2B" stroke-width="10" stroke-linecap="round"/>
+  <line x1="424" y1="322" x2="424" y2="256" stroke="#162230" stroke-width="18" stroke-linecap="round"/>
+  <line x1="424" y1="322" x2="424" y2="256" stroke="#FF6B2B" stroke-width="10" stroke-linecap="round"/>
+</svg>
